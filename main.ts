@@ -1,15 +1,11 @@
-// JSON Cleanup: keep first record per id, sort by numeric id, preserve fields.
+// JSON Cleanup Sprint: first record per id wins, numeric-id order, fields preserved.
 import fs from 'node:fs';
 
-const input = fs.readFileSync(0, 'utf8').trim();
-const records = input ? JSON.parse(input) : [];
-const seen = new Set();
-const kept = [];
+const raw = fs.readFileSync(0, 'utf8').trim();
+const records = raw ? JSON.parse(raw) : [];
+const byId = new Map();
 for (const record of records) {
-  if (!seen.has(record.id)) {
-    seen.add(record.id);
-    kept.push(record);
-  }
+  if (!byId.has(record.id)) byId.set(record.id, record);
 }
-kept.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); // numeric, negatives first
-process.stdout.write(JSON.stringify(kept));
+const ordered = [...byId.values()].sort((a, b) => a.id - b.id);
+process.stdout.write(JSON.stringify(ordered));
